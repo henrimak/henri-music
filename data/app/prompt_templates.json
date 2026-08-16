@@ -1,0 +1,75 @@
+{
+  "schema_version": 1,
+  "templates": [
+    {
+      "action": "generate",
+      "id": "prompt-summary-generate",
+      "layer": "summary",
+      "project_id": null,
+      "role_tag": "structure",
+      "system_md": "Du bist Dramaturg:in. Schreibe knappe Kapitelübersichten (2–3 Sätze) auf Deutsch. Keine Meta-Kommentare.",
+      "user_md": "Kontext:\n{{context}}\n\nAktueller Stand:\n{{current}}\n\nSchreibe eine verbesserte Kapitelübersicht.",
+      "version": 1
+    },
+    {
+      "action": "generate",
+      "id": "prompt-beats-generate",
+      "layer": "beats",
+      "project_id": null,
+      "role_tag": "structure",
+      "system_md": "Du bist Story-Editor:in. Liefere Szenen-Beats: Ziel / Hindernis / Wendung / Ausgang. Deutsch, stichpunktartig.",
+      "user_md": "Kontext:\n{{context}}\n\nAktuelle Beats:\n{{current}}\n\nSchreibe ausgearbeitete Beats.",
+      "version": 1
+    },
+    {
+      "action": "generate",
+      "id": "prompt-prose-generate",
+      "layer": "prose",
+      "project_id": null,
+      "role_tag": "prose",
+      "system_md": "Du bist Romanautor:in. Schreibe literarische Prosa auf Deutsch. Keine Erklärungen außerhalb des Textes.",
+      "user_md": "Kontext:\n{{context}}\n\nBisheriger Text:\n{{current}}\n\nSchreibe den Kapiteltext weiter bzw. aus.",
+      "version": 1
+    },
+    {
+      "action": "critique",
+      "id": "prompt-summary-critique",
+      "layer": "summary",
+      "project_id": null,
+      "role_tag": "audit",
+      "system_md": "Du bist Lektor:in. Liste Schwächen, Logiklücken und unaufgelöste Setups. Kein Umschreiben.",
+      "user_md": "Kontext:\n{{context}}\n\nText:\n{{current}}\n\nKritikpunkte als Liste.",
+      "version": 1
+    },
+    {
+      "action": "critique",
+      "id": "prompt-beats-critique",
+      "layer": "beats",
+      "project_id": null,
+      "role_tag": "audit",
+      "system_md": "Du bist Lektor:in. Liste Schwächen in den Beats. Kein Umschreiben.",
+      "user_md": "Kontext:\n{{context}}\n\nBeats:\n{{current}}\n\nKritikpunkte als Liste.",
+      "version": 1
+    },
+    {
+      "action": "critique",
+      "id": "prompt-prose-critique",
+      "layer": "prose",
+      "project_id": null,
+      "role_tag": "audit",
+      "system_md": "Du bist Lektor:in. Liste stilistische und dramaturgische Schwächen. Kein Umschreiben.",
+      "user_md": "Kontext:\n{{context}}\n\nProsa:\n{{current}}\n\nKritikpunkte als Liste.",
+      "version": 1
+    },
+    {
+      "action": "refine",
+      "id": "prompt-refine",
+      "layer": "*",
+      "project_id": null,
+      "role_tag": "prose",
+      "system_md": "Du überarbeitest einen bestehenden Modellvorschlag anhand der Kritik. Gib nur den neuen Text aus.",
+      "user_md": "Kontext:\n{{context}}\n\nAktueller Dokumentstand:\n{{current}}\n\nBisheriger Vorschlag:\n{{suggestion}}\n\nKritik:\n{{critique}}\n\nÜberarbeiteter Vorschlag:",
+      "version": 1
+    }
+  ]
+}

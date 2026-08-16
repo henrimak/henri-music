@@ -1,0 +1,55 @@
+@import "tailwindcss";
+
+@theme {
+  --font-display: "Fraunces", "Georgia", serif;
+  --font-body: "Source Serif 4", "Georgia", serif;
+  --font-ui: "IBM Plex Sans", "Helvetica Neue", sans-serif;
+  --color-ink: #1c1915;
+  --color-paper: #f3efe6;
+  --color-paper-2: #e8e1d4;
+  --color-accent: #0f5c4c;
+  --color-accent-2: #b45309;
+  --color-warn: #a16207;
+  --color-line: #d6cbb8;
+}
+
+:root {
+  color: var(--color-ink);
+  background:
+    radial-gradient(ellipse 120% 80% at 10% -10%, #dfece7 0%, transparent 50%),
+    radial-gradient(ellipse 90% 60% at 100% 0%, #f0e0c8 0%, transparent 45%),
+    linear-gradient(180deg, #f7f3eb 0%, #efe8db 100%);
+  font-family: var(--font-ui);
+  font-synthesis: none;
+  text-rendering: optimizeLegibility;
+  -webkit-font-smoothing: antialiased;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  min-height: 100vh;
+}
+
+#root {
+  min-height: 100vh;
+}
+
+button,
+input,
+select,
+textarea {
+  font: inherit;
+}
+
+.ProseMirror {
+  min-height: 50vh;
+  outline: none;
+}
+
+.ProseMirror p {
+  margin: 0 0 0.9em;
+}
