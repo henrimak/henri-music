@@ -6,6 +6,7 @@ from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
 from app.api.routes import router
+from app.api.routes_llm import router as llm_router
 from app.api.deps import get_store
 from app.config import settings
 
@@ -15,10 +16,14 @@ async def lifespan(_app: FastAPI):
     store = get_store()
     store.data_dir.mkdir(parents=True, exist_ok=True)
     store.ensure_indexes()
+    # ensure default LLM profiles/prompts exist
+    from app.llm.store import AppConfigStore
+
+    AppConfigStore(settings.data_dir)
     yield
 
 
-app = FastAPI(title="Manuskript-Werkbank", version="0.1.0", lifespan=lifespan)
+app = FastAPI(title="Manuskript-Werkbank", version="0.2.0", lifespan=lifespan)
 app.add_middleware(
     CORSMiddleware,
     allow_origins=settings.cors_origin_list,
@@ -27,6 +32,7 @@ app.add_middleware(
     allow_headers=["*"],
 )
 app.include_router(router)
+app.include_router(llm_router)
 
 
 def run() -> None:

@@ -582,19 +582,19 @@ Basis: `/api`. Alle projektbezogenen Routen unter `/api/projects/{project_id}/‚Ä
 
 Phase-1-Import: **ohne** Modell-Bef√ºllung der Register (optionaler Flag wird ignoriert bzw. 501 bis Phase 2).
 
-### 6.8 Phase 2+ (Schnitt, nicht implementieren)
+### 6.8 Phase 2 (implementiert)
 
 | Method | Path | Zweck |
 |---|---|---|
 | GET/CRUD | `/model-profiles` | |
 | POST | `/model-profiles/{id}/health` | |
 | GET | `/model-profiles/{id}/models` | LM Studio `/v1/models` Proxy |
-| GET/CRUD | `/prompt-templates` | |
-| POST | `/compile-context` | Preview editierbar |
-| POST | `/suggestions` | start generation (SSE) |
-| POST | `/suggestions/{id}/accept\|reject\|refine\|merge-paragraphs` | |
-| POST | `/audit/align` | Abgleich dirty Kinder |
-| GET | `/run-log` | Kosten/Latenz |
+| GET | `/prompt-templates` | |
+| POST | `/projects/{id}/compile-context` | Phase-2-Stub, editierbar |
+| POST | `/projects/{id}/suggestions` | start generation (SSE oder sync) |
+| POST | `/projects/{id}/suggestions/{id}/accept\|reject\|refine\|merge-paragraphs` | |
+| GET | `/projects/{id}/run-log` | Kosten/Latenz |
+| POST | `/projects/{id}/warmup` | LM Studio Modell laden |
 
 ---
 

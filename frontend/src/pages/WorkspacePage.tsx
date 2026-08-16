@@ -25,6 +25,7 @@ import {
   type Question,
   type Strand,
 } from "../api/client";
+import { SuggestionPanel } from "../components/SuggestionPanel";
 
 type NavMode = "global" | "structure" | "chapter" | "analytics";
 type Layer = "summary" | "beats" | "prose";
@@ -649,9 +650,27 @@ export function WorkspacePage() {
             <div>
               <h3 className="mb-1 font-[family-name:var(--font-display)] text-lg">Assistenz</h3>
               <p className="text-xs text-[#6b6254]">
-                Phase 1: Versionen, Register, Wissen — KI folgt in Phase 2.
+                Vorschläge schreiben nie direkt — Übernahme nur nach Prüfung.
               </p>
             </div>
+
+            {nav === "chapter" && chapterId && (
+              <SuggestionPanel
+                projectId={projectId}
+                chapterId={chapterId}
+                layer={layer}
+                currentText={draft}
+                onApplied={async () => {
+                  const d = await api.getDocument(projectId, chapterId, layer);
+                  setDoc(d);
+                  setDraft(d.content || "");
+                  const vers = await api.listVersions(projectId, chapterId, layer);
+                  setVersions(vers);
+                  await refresh();
+                  setStatusMsg("Vorschlag übernommen");
+                }}
+              />
+            )}
 
             {chapterId && (
               <>

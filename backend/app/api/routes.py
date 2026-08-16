@@ -46,7 +46,7 @@ router = APIRouter(prefix="/api")
 
 @router.get("/health")
 def health():
-    return {"ok": True, "phase": 1}
+    return {"ok": True, "phase": 2}
 
 
 @router.get("/projects")

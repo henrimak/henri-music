@@ -271,4 +271,147 @@ export const api = {
     request<{ filename: string; content: string }>(`/api/projects/${id}/export/markdown`, {
       method: "POST",
     }),
+
+  listProfiles: () => request<ModelProfile[]>("/api/model-profiles"),
+  checkProfileHealth: (profileId: string) =>
+    request<{ id: string; ok: boolean }>(`/api/model-profiles/${profileId}/health`, {
+      method: "POST",
+    }),
+  listProfileModels: (profileId: string) =>
+    request<{ models: string[] }>(`/api/model-profiles/${profileId}/models`),
+  listPrompts: (projectId?: string) =>
+    request<PromptTemplate[]>(
+      `/api/prompt-templates${projectId ? `?project_id=${projectId}` : ""}`,
+    ),
+  compileContext: (id: string, documentId: string, action = "generate") =>
+    request<{ context: string; note?: string }>(`/api/projects/${id}/compile-context`, {
+      method: "POST",
+      body: JSON.stringify({ document_id: documentId, action }),
+    }),
+  warmup: (id: string, profileId?: string) =>
+    request<{ ok: boolean }>(
+      `/api/projects/${id}/warmup${profileId ? `?profile_id=${profileId}` : ""}`,
+      { method: "POST" },
+    ),
+  createSuggestion: (
+    id: string,
+    body: {
+      document_id: string;
+      action: string;
+      profile_id?: string;
+      prompt_id?: string;
+      context?: string;
+      stream?: boolean;
+    },
+  ) =>
+    request<Suggestion>(`/api/projects/${id}/suggestions`, {
+      method: "POST",
+      body: JSON.stringify({ ...body, stream: false }),
+    }),
+  streamSuggestion: async (
+    id: string,
+    body: {
+      document_id: string;
+      action: string;
+      profile_id?: string;
+      prompt_id?: string;
+      context?: string;
+    },
+    handlers: {
+      onStart?: (suggestionId: string) => void;
+      onDelta?: (text: string) => void;
+      onDone?: (suggestion: Suggestion) => void;
+      onError?: (error: string) => void;
+    },
+  ) => {
+    const res = await fetch(`/api/projects/${id}/suggestions`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ ...body, stream: true }),
+    });
+    if (!res.ok || !res.body) {
+      throw new Error(await res.text());
+    }
+    const reader = res.body.getReader();
+    const decoder = new TextDecoder();
+    let buffer = "";
+    while (true) {
+      const { done, value } = await reader.read();
+      if (done) break;
+      buffer += decoder.decode(value, { stream: true });
+      const parts = buffer.split("\n\n");
+      buffer = parts.pop() || "";
+      for (const part of parts) {
+        const lines = part.split("\n");
+        let event = "message";
+        let data = "";
+        for (const line of lines) {
+          if (line.startsWith("event: ")) event = line.slice(7).trim();
+          if (line.startsWith("data: ")) data += line.slice(6);
+        }
+        if (!data) continue;
+        const payload = JSON.parse(data);
+        if (event === "start") handlers.onStart?.(payload.suggestion_id);
+        if (event === "delta") handlers.onDelta?.(payload.text || "");
+        if (event === "done") handlers.onDone?.(payload.suggestion);
+        if (event === "error") handlers.onError?.(payload.error || "Fehler");
+      }
+    }
+  },
+  acceptSuggestion: (id: string, suggestionId: string) =>
+    request<Suggestion>(`/api/projects/${id}/suggestions/${suggestionId}/accept`, {
+      method: "POST",
+      body: JSON.stringify({ as_new_version: true }),
+    }),
+  rejectSuggestion: (id: string, suggestionId: string) =>
+    request<Suggestion>(`/api/projects/${id}/suggestions/${suggestionId}/reject`, {
+      method: "POST",
+    }),
+  mergeParagraphs: (id: string, suggestionId: string, paragraphs: string[]) =>
+    request(`/api/projects/${id}/suggestions/${suggestionId}/merge-paragraphs`, {
+      method: "POST",
+      body: JSON.stringify({ paragraphs, mode: "replace_all" }),
+    }),
+  refineSuggestion: (id: string, suggestionId: string, critique: string, profileId?: string) =>
+    request<Suggestion>(`/api/projects/${id}/suggestions/${suggestionId}/refine`, {
+      method: "POST",
+      body: JSON.stringify({ critique, profile_id: profileId, stream: false }),
+    }),
+};
+
+export type ModelProfile = {
+  id: string;
+  name: string;
+  provider: string;
+  model_id: string;
+  role_tags: string[];
+  last_health_ok: boolean | null;
+  timeout_s: number;
+  context_budget: number;
+};
+
+export type PromptTemplate = {
+  id: string;
+  layer: string;
+  action: string;
+  role_tag?: string;
+  system_md: string;
+  user_md: string;
+};
+
+export type Suggestion = {
+  id: string;
+  document_id: string;
+  content_md: string;
+  model?: string;
+  profile_id?: string;
+  prompt_id?: string;
+  action?: string;
+  context_used?: string;
+  status: string;
+  tokens_in?: number;
+  tokens_out?: number;
+  cost?: number;
+  latency_ms?: number;
+  error?: string | null;
 };

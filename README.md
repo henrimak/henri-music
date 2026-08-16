@@ -20,11 +20,17 @@ npm run dev
 
 Öffne http://localhost:5173 — API unter http://localhost:8000/api/health.
 
-## Tests
+## Phase 2
+
+Modellprofile unter `data/app/model_profiles.json`. Schlüssel nur serverseitig:
 
 ```bash
-cd backend && python3 -m pytest tests/ -q
+export ANTHROPIC_API_KEY=...
+export OPENAI_API_KEY=...
+export LM_STUDIO_BASE_URL=http://<lm-host>:1234/v1
 ```
+
+In der Assistenzspalte: Kontextvorschau (editierbar), Profilwahl, Text vorschlagen / Kritik, Diff, Übernehmen / Absätze / Verwerfen / Nachschärfen.
 
 ## Architektur
 
