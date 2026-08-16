@@ -1,6 +1,7 @@
 # Manuskript-Werkbank — Architektur (Phase 0)
 
-**Status:** Entwurf zur Freigabe — keine Implementierung vor Zustimmung  
+**Status:** Freigegeben (2026-08-16) — Phase 1 in Umsetzung  
+**Entscheidungen §11:** alle Vorschläge angenommen (Repo ersetzen, status aus Events, `time_sort`, Wissen positiv-only, Arc-Alias, DnD nur sort, UI DE, keine Auth, Name Manuskript-Werkbank)  
 **Schema-Version:** `1`  
 **Arbeitstitel:** Manuskript-Werkbank  
 **Bezug:** Konzept §1–§15 (dieses Dokument operationalisiert sie)
